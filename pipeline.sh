@@ -29,11 +29,19 @@ wget -q "https://github.com/${repo}/archive/refs/tags/${last_tag}.tar.gz" -O tmp
 tar xf tmp.tar.gz && rm tmp.tar.gz
 mv clamav-unofficial-sigs-* "$downloader_dir"
 
-# Perform minimal configuration
-cat >> "${downloader_dir}/config/user.conf" << EOF
+# Deterministic configuration: keep exactly one os.conf
+cfg="${downloader_dir}/config"
+cp "${cfg}/os/os.docker.conf" "${cfg}/os.conf"
+rm -rf "${cfg}/os" "${cfg}/packaging"
+mkdir -p /var/lib/clamav /var/lib/clamav-unofficial-sigs
+chown clamav:clamav /var/lib/clamav /var/lib/clamav-unofficial-sigs
+
+cat >> "${cfg}/user.conf" << EOF
 ## MINIMUM MODIFICATION
 clam_user="clamav"
 clam_group="clamav"
+clam_dbs="/var/lib/clamav"
+work_dir="/var/lib/clamav-unofficial-sigs"
 user_configuration_complete="yes"
 EOF
 
